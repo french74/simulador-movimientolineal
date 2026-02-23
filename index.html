@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Simulador MRU - Carro</title>
+
+<style>
+    body {
+        text-align:center; 
+        background:#222; 
+        color:white; 
+        font-family: Arial, sans-serif;
+    }
+
+    #panelControles{
+        margin-bottom:15px;
+    }
+
+    button{
+        padding:8px 15px;
+        margin:5px;
+        border:none;
+        border-radius:5px;
+        font-weight:bold;
+        cursor:pointer;
+    }
+
+    #datos {
+        background: rgba(255,255,255,0.1); 
+        padding: 10px; 
+        border-radius: 10px; 
+        display: inline-block;
+        margin-bottom: 10px;
+    }
+
+    #datos p {
+        display: inline-block;
+        margin: 0 25px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Simulador MRU - Carro en Carretera</h1>
+
+<div id="panelControles">
+
+    Velocidad (m/s): 
+    <input type="number" id="velocidad" value="3" step="0.5" style="width:70px;">
+
+    <br><br>
+
+    Dirección:
+    <button onclick="cambiarDireccion(1)">→ Adelante</button>
+    <button onclick="cambiarDireccion(-1)">← Atrás</button>
+
+    <br><br>
+
+    <button onclick="iniciar()">INICIAR</button>
+    <button onclick="pausar()">PAUSAR</button>
+    <button onclick="reiniciar()">REINICIAR</button>
+
+</div>
+
+<div id="datos">
+    <p id="posicion">Posición: 0 m</p>
+    <p id="tiempo">Tiempo: 0 s</p>
+    <p id="vel_mostrar">Velocidad: 3 m/s</p>
+    <p>Aceleración: 0 m/s²</p>
+</div>
+
+<canvas id="canvas" width="1200" height="600"></canvas>
+
+<script>
+
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+
+let carro = new Image();
+carro.src = "carro.png";
+
+let fondo = new Image();
+fondo.src = "carretera.jpg";
+
+let velocidadInput = document.getElementById("velocidad");
+
+let tiempo = 0;
+let animacion = null;
+let direccion = 1; // 1 adelante, -1 atrás
+
+let centro = canvas.width / 2;
+
+let escala = 1.5;
+let anchoCarro, altoCarro;
+
+carro.onload = function(){
+    anchoCarro = (carro.width / 2) * escala;
+    altoCarro = (carro.height / 2) * escala;
+    dibujar();
+};
+
+fondo.onload = function(){
+    dibujar();
+};
+
+function dibujar(){
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.drawImage(fondo, 0, 0, canvas.width, canvas.height);
+
+    let velocidad = parseFloat(velocidadInput.value);
+
+    // Fórmula MRU
+    let posicionReal = direccion * velocidad * tiempo;
+
+    let posX = centro + posicionReal * 25;
+
+    document.getElementById("posicion").innerText = 
+        "Posición: " + posicionReal.toFixed(2) + " m";
+
+    document.getElementById("tiempo").innerText = 
+        "Tiempo: " + tiempo.toFixed(2) + " s";
+
+    document.getElementById("vel_mostrar").innerText = 
+        "Velocidad: " + velocidad.toFixed(2) + " m/s";
+
+    let alturaCarro = 450
+    ctx.drawImage(
+        carro,
+        posX - anchoCarro/2,
+        alturaCarro - altoCarro/2,
+        anchoCarro,
+        altoCarro
+    );
+}
+
+function iniciar(){
+    if(animacion) return;
+
+    animacion = setInterval(function(){
+        tiempo += 0.05;
+        dibujar();
+    }, 50);
+}
+
+function pausar(){
+    clearInterval(animacion);
+    animacion = null;
+}
+
+function reiniciar(){
+    pausar();
+    tiempo = 0;
+    dibujar();
+}
+
+function cambiarDireccion(valor){
+    direccion = valor;
+}
+
+velocidadInput.oninput = function(){
+    dibujar();
+};
+
+</script>
+
+</body>
+</html>
